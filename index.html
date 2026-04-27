@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEI® | Lexical Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..800&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050508;
+            --grid: rgba(255, 255, 255, 0.04);
+            --text-main: #ffffff;
+            --text-muted: #5e6673;
+            --accent-purple: #8b9dfc;
+            --accent-glow: rgba(139, 157, 252, 0.15);
+            --accent-green: #10b981;
+            --box-bg: #0d0d12;
+            --border-color: rgba(255, 255, 255, 0.06);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            background-image: 
+                linear-gradient(var(--grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            padding: 3rem 2rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        /* --- Top System Bar --- */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin-bottom: 5rem;
+            text-transform: uppercase;
+        }
+        .online-status {
+            color: var(--accent-green);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent-green);
+        }
+
+        /* --- Header / Branding --- */
+        header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 4rem;
+        }
+        .brand-block {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        h1 {
+            font-family: 'Inter', sans-serif;
+            font-size: 6rem;
+            font-weight: 900;
+            margin: 0;
+            line-height: 1;
+            letter-spacing: -3px;
+        }
+        h1 .reg {
+            font-size: 1.5rem;
+            vertical-align: super;
+            color: var(--accent-purple);
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+        .divider {
+            width: 1px;
+            height: 70px;
+            background: var(--border-color);
+        }
+        .brand-text h2 {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            color: var(--accent-purple);
+            margin: 0 0 0.5rem 0;
+        }
+        .brand-text p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* --- Input Section --- */
+        .input-section {
+            width: 100%;
+            max-width: 900px;
+        }
+        .input-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            display: block;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .search-area {
+            display: flex;
+            background: var(--box-bg);
+            border: 1px solid var(--border-color);
+            border-top: 1px solid rgba(139, 157, 252, 0.3);
+            border-radius: 4px;
+            height: 65px;
+            position: relative;
+        }
+        .search-area::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            box-shadow: 0 15px 35px var(--accent-glow);
+            z-index: -1;
+            opacity: 0.4;
+        }
+        input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 0 1.5rem;
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        input::placeholder {
+            color: #4b5563;
+        }
+        button {
+            background: var(--accent-purple);
+            color: #ffffff;
+            border: none;
+            padding: 0 3rem;
+            border-radius: 0 12px 12px 16px; /* Mimics the custom geometry */
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            transition: 0.2s ease-in-out;
+            text-transform: uppercase;
+        }
+        button:hover {
+            filter: brightness(1.15);
+        }
+
+        /* --- Results Styling (Adapted to new theme) --- */
+        .result-card {
+            background: var(--box-bg);
+            border: 1px solid var(--border-color);
+            border-top: 1px solid rgba(139, 157, 252, 0.2);
+            padding: 3rem;
+            border-radius: 4px;
+            margin-top: 3rem;
+            display: none;
+            max-width: 900px;
+            width: 100%;
+        }
+        .word-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+        #resWord { font-family: 'Inter', sans-serif; font-size: 3rem; font-weight: 900; margin: 0; color: #fff; letter-spacing: -1px; }
+        #resPos { color: var(--accent-purple); font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; }
+        #resDef { font-family: 'Inter', sans-serif; line-height: 1.6; font-size: 1.1rem; margin-bottom: 2.5rem; color: #d1d5db; }
+
+        .incident-box {
+            background: rgba(16, 185, 129, 0.03);
+            border-left: 2px solid var(--accent-green);
+            padding: 1.5rem 2rem;
+            margin-bottom: 2.5rem;
+        }
+        .incident-title { color: var(--accent-green); font-size: 0.75rem; letter-spacing: 1.5px; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; text-transform: uppercase; }
+        #resIncident { font-family: 'Inter', sans-serif; font-style: italic; color: #9ca3af; line-height: 1.6; }
+
+        .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .lang-box { padding: 1.5rem; border: 1px solid var(--border-color); background: rgba(0,0,0,0.3); border-radius: 4px;}
+        .label { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase;}
+        .translated-text { font-size: 1.25rem; color: #fff; font-family: 'Inter', sans-serif; }
+
+        .loader { display: none; margin-top: 2rem; color: var(--accent-purple); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; animation: blink 1.5s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+        /* --- Footer --- */
+        footer {
+            margin-top: auto;
+            padding: 3rem 0 1rem 0;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-align: center;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            width: 100%;
+        }
+        .seiborlang { color: #ffffff; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-bar">
+        <span>SYS // LEXICAL-ENGINE V3.1.4</span>
+        <span class="online-status"><span class="dot"></span> ONLINE</span>
+    </div>
+
+    <header>
+        <div class="brand-block">
+            <h1>SEI<span class="reg">®</span></h1>
+            <div class="divider"></div>
+            <div class="brand-text">
+                <h2>VOCABULARY INTELLIGENCE</h2>
+                <p>Real-World Context Engine & Multilingual Core</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="input-section">
+        <label class="input-label">// INPUT QUERY</label>
+        <div class="search-area">
+            <input type="text" id="wordInput" placeholder="Option">
+            <button onclick="searchWord()">EXECUTE</button>
+        </div>
+        <div class="loader" id="loader">Processing query...</div>
+    </div>
+
+    <div id="result" class="result-card">
+        <div class="word-header">
+            <h2 id="resWord">--</h2>
+            <span id="resPos">--</span>
+        </div>
+        
+        <div id="resDef">--</div>
+        
+        <div class="incident-box">
+            <div class="incident-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                Real-World Scenario
+            </div>
+            <div id="resIncident">--</div>
+        </div>
+        
+        <div class="lang-grid">
+            <div class="lang-box">
+                <div class="label">Bengali Output</div>
+                <div class="translated-text" id="resBn">--</div>
+            </div>
+            <div class="lang-box">
+                <div class="label">Hindi Output</div>
+                <div class="translated-text" id="resHi">--</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>PROJECT BY <span class="seiborlang">SEIBORLANG ®</span> · SEI VOCABULARY INTELLIGENCE SYSTEM</footer>
+
+<script>
+    // Allow searching by pressing Enter key
+    document.getElementById('wordInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') searchWord();
+    });
+
+    async function searchWord() {
+        const word = document.getElementById('wordInput').value.trim();
+        if (!word) return;
+
+        const resDiv = document.getElementById('result');
+        const loader = document.getElementById('loader');
+        
+        resDiv.style.display = 'none';
+        loader.style.display = 'block';
+        
+        try {
+            // 1. Fetch Definition & Context
+            const dictRes = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
+            if (!dictRes.ok) throw new Error("Word not found");
+            const dictData = await dictRes.json();
+            
+            // 2. Translate to Bengali
+            const bnRes = await fetch(`https://api.mymemory.translated.net/get?q=${word}&langpair=en|bn`);
+            const bnData = await bnRes.json();
+            
+            // 3. Translate to Hindi
+            const hiRes = await fetch(`https://api.mymemory.translated.net/get?q=${word}&langpair=en|hi`);
+            const hiData = await hiRes.json();
+
+            // 4. Extract Data
+            const wordData = dictData[0];
+            const meaning = wordData.meanings[0];
+            const definition = meaning.definitions[0].definition;
+            const pos = meaning.partOfSpeech;
+            
+            let exampleText = meaning.definitions[0].example;
+            if (!exampleText) {
+                for (let def of meaning.definitions) {
+                    if (def.example) {
+                        exampleText = def.example;
+                        break;
+                    }
+                }
+            }
+
+            // 5. Populate UI
+            document.getElementById('resWord').innerText = wordData.word;
+            document.getElementById('resPos').innerText = pos;
+            document.getElementById('resDef').innerText = definition;
+            
+            const incidentEl = document.getElementById('resIncident');
+            if (exampleText) {
+                incidentEl.innerHTML = `Imagine someone saying: <strong>"${exampleText}"</strong>`;
+            } else {
+                incidentEl.innerHTML = `Contextual usage focuses on: <strong>${definition.toLowerCase()}</strong>.`;
+            }
+
+            document.getElementById('resBn').innerText = bnData.responseData.translatedText;
+            document.getElementById('resHi').innerText = hiData.responseData.translatedText;
+            
+            // Show results
+            loader.style.display = 'none';
+            resDiv.style.display = 'block';
+            
+        } catch (e) {
+            loader.style.display = 'none';
+            resDiv.style.display = 'block';
+            
+            // Error handling UI
+            document.getElementById('resWord').innerText = "NULL";
+            document.getElementById('resPos').innerText = "ERROR 404";
+            document.getElementById('resDef').innerText = "Query execution failed. Lexical engine found no matching definition in standard registries.";
+            document.getElementById('resIncident').innerText = "N/A";
+            document.getElementById('resBn').innerText = "--";
+            document.getElementById('resHi').innerText = "--";
+        }
+    }
+</script>
+</body>
+</html>
